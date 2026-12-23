@@ -1,0 +1,11 @@
+{
+  "profile": "tengen.trion.synthetic/1",
+  "source": "mock-imu/1",
+  "subject": "synthetic-wearer",
+  "scope": "wet-bus/local",
+  "method": "fam://tengen/human-gand/readout@0.1-draft",
+  "maxAgeMs": 100,
+  "watchdogMs": 300,
+  "grantMs": 5000,
+  "interruptGapMs": 1000
+}

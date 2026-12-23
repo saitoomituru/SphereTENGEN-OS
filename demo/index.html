@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>天元 | 合成計器</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header><b>◉　SPHERE / 天元</b><span>OFFLINE　01</span></header>
+  <p>合成IMU　 /　機器座標 Z</p>
+  <section>
+    <div id="mode">未装備</div>
+    <output id="reading">—</output> <small>m/s²</small>
+    <div id="caption">実機への接続はありません。</div>
+  </section>
+  <div class="row"><button id="equip">Skill 装備</button><button id="mount">Spirits 装着</button></div>
+  <div class="row"><button id="manual">手動を許可</button><button id="assist">支援も許可</button></div>
+  <p id="consent">許可なし</p>
+  <div class="row"><button id="read">手動で読む</button><button id="on">支援 ON</button></div>
+  <button id="off">支援 OFF ・ 音声停止</button>
+  <div class="row"><button id="revoke">許可を取り消す</button><button id="link">模擬切断</button></div>
+  <label><input type="checkbox" id="audio" disabled> <span id="voice">端末内の日本語音声を確認中</span></label>
+  <p>合成データ専用。Skillを装備して許可すると5秒間だけ計器が動きます。支援にはSpiritsの装着と明示的なON操作が必要です。</p>
+</main>
+<script type="module" src="app.js"></script>
+</html>

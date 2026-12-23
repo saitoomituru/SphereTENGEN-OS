@@ -1,0 +1,15 @@
+{
+  "name": "sphere-tengen-offline",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12 <25" },
+  "scripts": {
+    "build": "tsc -p .vendor/SphereOS-Atlantis/vendor/FQuery/packages/fam-core && tsc -p .vendor/SphereOS-Atlantis/vendor/FQuery/packages/core",
+    "test": "node --test --experimental-test-isolation=none test/*.test.js",
+    "replay": "node src/replay.js",
+    "bench": "node scripts/bench.js",
+    "demo": "npm run build && sh scripts/demo.sh && python3 -m http.server 3030 --bind 127.0.0.1 --directory .demo",
+    "check": "npm run build && npm test && npm run replay"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

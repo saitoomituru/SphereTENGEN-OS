@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tengen:trion:synthetic:1",
+  "title": "Human GAND 向け Trion Bond 合成観測 profile v1",
+  "type": "object",
+  "required": ["ψ", "∇φ", "λ", "Q"],
+  "properties": {
+    "ψ": {
+      "type": "object",
+      "required": ["selfState", "causalTrace", "normativeState"],
+      "properties": {
+        "selfState": {
+          "type": "object",
+          "required": ["subject", "acceleration", "unit", "frame"],
+          "properties": {
+            "subject": { "const": "synthetic-wearer" },
+            "acceleration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y", "z"],
+              "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }
+            },
+            "unit": { "const": "m/s²" },
+            "frame": { "const": "device" }
+          }
+        },
+        "causalTrace": {
+          "type": "object",
+          "required": ["source", "seq", "at", "quality"],
+          "properties": {
+            "source": { "const": "mock-imu/1" },
+            "seq": { "$ref": "#/$defs/uint" },
+            "at": { "$ref": "#/$defs/uint" },
+            "quality": { "const": "synthetic" }
+          }
+        },
+        "normativeState": {
+          "type": "object",
+          "required": ["scope", "deadline", "capability"],
+          "properties": {
+            "scope": { "const": "wet-bus/local" },
+            "deadline": { "$ref": "#/$defs/uint" },
+            "capability": { "const": "imu.read" }
+          }
+        }
+      }
+    },
+    "∇φ": {
+      "type": "object", "required": ["fam_ref"],
+      "properties": { "fam_ref": { "const": "fam://tengen/human-gand/readout@0.1-draft" } }
+    },
+    "λ": { "const": "observation" },
+    "Q": {
+      "type": "object", "required": ["profile", "evidence"],
+      "properties": { "profile": { "const": "tengen.trion.synthetic/1" }, "evidence": { "const": "fixture" } }
+    }
+  },
+  "$defs": { "uint": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 } }
+}

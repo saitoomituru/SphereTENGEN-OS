@@ -1,5 +1,5 @@
 # TENGEN target architecture / 2026-12-23
-状態: USER-DECLARED DESIGN / REVIEW / NOT IMPLEMENTED. 本文は設計メモの再構成であり歴史的OAEではない。
+状態: USER-DECLARED DESIGN / REVIEW / [一部を非作動試作で検証](verification.ja.md). 本文は設計メモの再構成であり歴史的OAEではない。
 
 ## 責務
 人間自身をホストとするエッジハブ電脳。ASTROのAI人格/推論ハーネス、AtlantisのWorld/Meaning境界と独立。Trion Edge Network Genesis Engine / ネフェリム OSの命名は仮称。特定XR、BMI、クラウド、kernelを前提にしない。
@@ -8,7 +8,7 @@
 - [Trion Bond v0.0.1β](https://github.com/saitoomituru/ZeroRoomLab-manifest/blob/main/note/20260708-1400__FOLD7G_TRION_BOND_PROTOCOL.md): Self-State / Causal Trace / Normative State、media agnostic、疎結合、Identity優先と物理不良の責任。物理通信規格とは異なる。人間端末向けprofileを提案し原典を改変しない。
 - [GAND監査](https://github.com/saitoomituru/ZeroRoomLab-manifest/blob/main/docs/projects/gand-atlantis-astro-contract-audit-20260823.ja.md): 旧bootstrapとASTRO Presentation SDKを分離済み。Human GAND ABIを第三のprofileとして追加提案。VREML名は観測済み、VREM L1/L2の厳密な入出力はUNKNOWN。
 - [AQC→refFAM](https://github.com/saitoomituru/ZeroRoomLab-manifest/blob/main/docs/theory/aqc-schemer-to-reffam.ja.md): methodとfactを分離。旧AQC YAML/JSONを再利用するのでなく意味責務をサルベージ。refFAMを実行権限や固定wire schemaと同一視しない。
-- 旧OS3.x、ObakeGo、REYGUN-霊ガン-、オフトゥーンダイブVR、WebRTC/GPTs/ブラウザ拡張差、LAST_ORDER成立経緯は当事者回想。既存artifactとの照合を別課題にする。RayGANとREYGUNの同一性も未確定。
+- 旧OS3.xのagent定義・ObakeGoの保存資料は[出典台帳](traceability.ja.md)で照合。REYGUN-霊ガン-、オフトゥーンダイブVR、WebRTC/GPTs/ブラウザ拡張差、LAST_ORDER成立経緯は当事者回想。RayGANとREYGUNの同一性も未確定。
 
 ## Graph / ABI
 Human <-> Spirits App (assist/presentation) / Skill equipment (manual tool) <-> TENGEN graph / local policy <-> SkillApp SDK <-> vendor driver <-> hardware.

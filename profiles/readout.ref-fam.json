@@ -1,0 +1,14 @@
+{
+  "schema_version": "fam.json/0.1.0-draft",
+  "fam_id": "fam://tengen/human-gand/readout",
+  "revision_id": "0.1-draft",
+  "kind": "refFAM",
+  "title": "合成IMUの機器座標Z軸をローカルで読み上げる方法",
+  "index_subjects": ["synthetic-imu"],
+  "pointers": [],
+  "provenance": { "owner": "SphereTENGEN-OS" },
+  "ψ": "tengen.trion.synthetic/1",
+  "∇φ": { "path": ["ψ", "selfState", "acceleration", "z"] },
+  "λ": "local-voice-text",
+  "Q": { "verifier": "finite-device-z", "unknown": "last-order", "authority": "none" }
+}

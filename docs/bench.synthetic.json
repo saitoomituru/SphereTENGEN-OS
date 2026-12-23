@@ -1,0 +1,35 @@
+{
+  "scope": "synthetic-host-only",
+  "os": [
+    "linux",
+    "6.18.64",
+    "x64"
+  ],
+  "node": "v24.22.3",
+  "count": 500,
+  "periodMs": 10,
+  "decisions": {
+    "ok": 500
+  },
+  "wakeDelayMs": {
+    "p50": 0.556,
+    "p99": 1.126,
+    "maxObserved": 2.334
+  },
+  "serviceMs": {
+    "p50": 0.086,
+    "p99": 0.558,
+    "maxObserved": 1.857
+  },
+  "absolutePeriodJitterMs": {
+    "p50": 0.39,
+    "p99": 0.907,
+    "maxObserved": 2.221
+  },
+  "completionMs": {
+    "p50": 0.717,
+    "p99": 1.374,
+    "maxObserved": 2.892
+  },
+  "deadlineMisses": 0
+}

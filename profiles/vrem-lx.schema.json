@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tengen:vrem-lx:mock-imu:1",
+  "title": "VREM Lx 合成IMU入力案 v1",
+  "description": "取得と期限はホストの単調時計と同じ起点のms。xyzは機器座標の加速度 m/s²。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["adapter", "seq", "at", "deadline", "xyz"],
+  "properties": {
+    "adapter": { "const": "vrem-lx/mock-imu@1" },
+    "seq": { "$ref": "#/$defs/uint" },
+    "at": { "$ref": "#/$defs/uint" },
+    "deadline": { "$ref": "#/$defs/uint" },
+    "xyz": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+  },
+  "$defs": { "uint": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 } }
+}

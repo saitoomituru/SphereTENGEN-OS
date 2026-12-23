@@ -1,0 +1,131 @@
+import { checkFact, exact, policy, project, time } from './contract.js';
+
+const hold = reason => ({ status: 'LAST_ORDER', reason });
+const ok = Object.freeze({ status: 'ok' });
+
+// 信頼境界はreplayホスト。時刻・操作はローカル専用で、外部端子は能力を持たない。
+export class Edge {
+  #now = 0;
+  #equipped = false;
+  #mounted = false;
+  #assist = false;
+  #connected = true;
+  #grantStart = 0;
+  #expires = 0;
+  #autoAllowed = false;
+  #frame;
+  #lastSeq = -1;
+  #lastAt = -1;
+  #nextInterrupt = 0;
+  #generation = 0;
+
+  get state() {
+    return {
+      skill: this.#equipped, spirits: this.#mounted,
+      mode: this.#assist ? 'assist' : this.#equipped ? 'manual' : 'unarmed',
+      connected: this.#connected, consent: this.#expires > this.#now,
+    };
+  }
+
+  #clear() {
+    this.#generation++;
+    this.#assist = false;
+    this.#expires = 0;
+    this.#autoAllowed = false;
+    this.#frame = undefined;
+  }
+
+  // 模擬時計。Spirits OFFでも失効・無通信の監視を続ける。
+  advance(now) {
+    if (!time(now) || now < this.#now) {
+      this.#clear();
+      return hold('clock');
+    }
+    this.#now = now;
+    if (this.#expires && now >= this.#expires) {
+      this.#clear();
+      return hold('expired');
+    }
+    if (this.#frame && now - this.#frame.at >= policy.watchdogMs) {
+      this.#clear();
+      return hold('watchdog');
+    }
+    return ok;
+  }
+
+  control(action) {
+    switch (action) {
+      case 'equip': this.#equipped = true; break;
+      case 'unequip': this.#equipped = false; this.#clear(); break;
+      case 'mount': this.#mounted = true; break;
+      case 'unmount': this.#mounted = false; this.control('off'); break;
+      case 'off': this.#assist = false; this.#generation++; break;
+      case 'disconnect': this.#connected = false; this.#clear(); break;
+      case 'connect': this.#connected = true; break;
+      case 'revoke': this.#clear(); break;
+      case 'grant-manual':
+      case 'grant-assist':
+        if (!this.#equipped || !this.#connected) return hold('unavailable');
+        this.#clear();
+        this.#grantStart = this.#now;
+        this.#expires = this.#now + policy.grantMs;
+        this.#autoAllowed = action === 'grant-assist';
+        break;
+      case 'on':
+        if (!this.#mounted || !this.#autoAllowed) return hold('assist-denied');
+        if (!this.#frame || this.#expiredFrame()) return hold('no-fresh-sample');
+        this.#assist = true;
+        break;
+      default: return hold('unknown-control');
+    }
+    return ok;
+  }
+
+  external() {
+    return hold('external-denied');
+  }
+
+  #expiredFrame() {
+    return this.#now >= this.#frame.deadline || this.#now - this.#frame.at > policy.maxAgeMs;
+  }
+
+  async observe(input) {
+    if (!this.#connected || !this.#equipped || !this.#expires) return hold('unavailable');
+    const fact = structuredClone(input);
+    const error = checkFact(fact, this.#now, this.#lastSeq);
+    if (error) return hold(error);
+    const { seq, at } = fact.ψ.causalTrace;
+    const { deadline } = fact.ψ.normativeState;
+    if (at < this.#grantStart) return hold('pre-consent');
+    if (at < this.#lastAt) return hold('out-of-order');
+    this.#lastSeq = seq;
+    this.#lastAt = at;
+    const automatic = this.#assist;
+    const generation = ++this.#generation;
+    const result = await project(fact);
+    // Qの完了前にOFF、切断、後続観測などがあれば古い提案を破棄する。
+    if (generation !== this.#generation) return hold('superseded');
+    if (result.controlStatus !== 'result' || result.semanticStatus !== 'satisfied'
+        || result.lambdaStatus !== 'satisfied') return hold('unresolved');
+    if (this.#now >= deadline || this.#now - at > policy.maxAgeMs) return hold('late');
+    this.#frame = { at, deadline, z: result.value };
+    if (!automatic || !this.#assist) return ok;
+    return this.#present(true);
+  }
+
+  // 手動要求と自動割込を分離。自由文・視界表示・生体・駆動・転送の経路は作らない。
+  manual(request) {
+    if (!exact(request, ['capability']) || request.capability !== 'voice.readout') {
+      return hold('capability-denied');
+    }
+    return this.#present(false);
+  }
+
+  #present(automatic) {
+    if (!this.#frame || this.#expiredFrame()) return hold('no-fresh-sample');
+    if (automatic && this.#now < this.#nextInterrupt) return hold('budget');
+    if (automatic) this.#nextInterrupt = this.#now + policy.interruptGapMs;
+    const mode = automatic ? '支援' : '手動';
+    return { status: 'local', text: `${mode}。合成加速度 Z は ${this.#frame.z} メートル毎秒毎秒。` };
+  }
+}

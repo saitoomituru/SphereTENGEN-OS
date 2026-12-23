@@ -1,0 +1,22 @@
+[
+  {"now":0, "port":"local", "payload":"equip"},
+  {"now":0, "port":"local", "payload":"mount"},
+  {"now":0, "port":"local", "payload":"grant-assist"},
+  {"now":5, "port":"driver", "payload":{"adapter":"vrem-lx/mock-imu@1","seq":1,"at":4,"deadline":60,"xyz":[0,0,9.8]}},
+  {"now":6, "port":"manual", "payload":{"capability":"voice.readout"}},
+  {"now":7, "port":"local", "payload":"on"},
+  {"now":10, "port":"driver", "payload":{"adapter":"vrem-lx/mock-imu@1","seq":2,"at":9,"deadline":60,"xyz":[0,0,9.7]}},
+  {"now":12, "port":"driver", "payload":{"adapter":"vrem-lx/mock-imu@1","seq":3,"at":11,"deadline":60,"xyz":[0,0,9.6]}},
+  {"now":13, "port":"external", "payload":{"capability":"overlay","purpose":"ad","action":"on"}},
+  {"now":14, "port":"local", "payload":"off"},
+  {"now":15, "port":"manual", "payload":{"capability":"voice.readout"}},
+  {"now":16, "port":"local", "payload":"disconnect"},
+  {"now":17, "port":"local", "payload":"connect"},
+  {"now":18, "port":"local", "payload":"on"},
+  {"now":19, "port":"local", "payload":"grant-manual"},
+  {"now":20, "port":"driver", "payload":{"adapter":"vrem-lx/mock-imu@1","seq":3,"at":11,"deadline":60,"xyz":[0,0,9.6]}},
+  {"now":21, "port":"driver", "payload":{"adapter":"VREML1"}},
+  {"now":200, "port":"driver", "payload":{"adapter":"vrem-lx/mock-imu@1","seq":4,"at":22,"deadline":250,"xyz":[0,0,0]}},
+  {"now":201, "port":"driver", "payload":{"adapter":"vrem-lx/mock-imu@1","seq":5,"at":201,"deadline":301,"xyz":[0,0,9.8]}},
+  {"now":501, "port":"tick", "payload":null}
+]
