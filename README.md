@@ -1,5 +1,7 @@
 # Sphere TENGEN-天元-OS
 
+![Sphere TENGEN OSの構想図。手動で使うSkillと任意の支援を担うSpiritsを分け、本人が提示方法を選び、支援を解除できる。](docs/img/hero.png)
+
 **力に飲まれるな。力を使え。**
 
 認知・身体・装備をつなぐ、人間主権のメタハーネス。<br>
