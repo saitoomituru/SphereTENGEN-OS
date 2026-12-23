@@ -21,6 +21,7 @@ export class Edge {
 
   #agreement;
   #history = [];
+  #grantId = 0;
 
   // ホストが本人・機器の組ごとに固定する。外部入力から検出器名を受け取らない。
   constructor({
@@ -56,9 +57,27 @@ export class Edge {
   #record(sign, scope) {
     const { protocol, config, detector } = this.#agreement;
     this.#history.push(Object.freeze({
-      at: this.#now, protocol, config, detector, sign, scope, outcome: 'agreed',
+      grantId: ++this.#grantId, at: this.#now, protocol, config, detector, sign, scope, outcome: 'agreed',
     }));
     if (this.#history.length > 64) this.#history.shift();
+  }
+
+  // このEdge内で対象を指定。期限切れ後も訂正でき、後続の合意には波及しない。
+  correctAgreement(grantId) {
+    const grant = this.#history.find(e => e.grantId === grantId && e.outcome === 'agreed');
+    if (!grant) return hold('unknown-grant');
+    if (this.#history.some(e => e.corrects === grantId)) return ok;
+    if (grantId === this.#grantId) this.#clear();
+    this.#history.push(Object.freeze({
+      at: this.#now, corrects: grantId, outcome: 'revoked', detector: 'os:local-control@1',
+    }));
+    if (this.#history.length > 64) this.#history.shift();
+    return ok;
+  }
+
+  correctionNotice(grantId) {
+    return this.#history.some(e => e.corrects === grantId && e.outcome === 'revoked')
+      ? { agreed: false } : null;
   }
 
   #clear() {
@@ -96,7 +115,10 @@ export class Edge {
       case 'off': this.#assist = false; this.#generation++; break;
       case 'disconnect': this.#connected = false; this.#clear(); break;
       case 'connect': this.#connected = true; break;
-      case 'revoke': this.#clear(); break;
+      case 'revoke':
+        if (this.state.consent) return this.correctAgreement(this.#grantId);
+        this.#clear();
+        break;
       case this.#agreement.manual:
       case this.#agreement.assist:
         if (!this.#equipped || !this.#connected) return hold('unavailable');

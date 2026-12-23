@@ -73,7 +73,8 @@ for (const [id, action] of Object.entries(actions)) {
     const op = action(edge.state);
     const decision = edge.control(op);
     if (op.startsWith('grant-')) assistAllowed = op === 'grant-assist';
-    stop(op === 'off' ? '支援を解除しました。' : '—');
+    if (op === 'revoke') stop('許可を取り消しました。');
+    else stop(op === 'off' ? '支援を解除しました。' : '—');
     present(decision);
     draw();
   };

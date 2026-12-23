@@ -248,14 +248,14 @@ test('合意サインと検出器を機器別に固定し、通知にローカ�
   assert.equal(edge.agreementNotice('assist'), null);
   assert.equal(edge.control('tap').status, 'ok');
   assert.deepEqual(edge.localOAE, [{
-    at: 10, protocol: 'switch@2', config: 'pair-A@3', detector: 'model:mock@4',
+    grantId: 1, at: 10, protocol: 'switch@2', config: 'pair-A@3', detector: 'model:mock@4',
     sign: 'tap', scope: 'assist', outcome: 'agreed',
   }]);
   assert.deepEqual(edge.agreementNotice('assist'), { agreed: true });
   assert.equal(edge.agreementNotice('manual'), null);
   edge.control('revoke');
   assert.equal(edge.agreementNotice('assist'), null);
-  assert.equal(edge.localOAE.length, 1);
+  assert.equal(edge.localOAE[1].corrects, 1);
   assert.throws(() => new Edge({ assist: 'off' }), TypeError);
 });
 
@@ -270,4 +270,29 @@ test('合意の記録はローカルに限定し、失効後は通知を生成�
   assert.deepEqual(history.map(r => r.scope), ['assist', 'manual']);
   assert.equal(history[0].detector, 'app:tengen-replay@1');
   assert.doesNotMatch(JSON.stringify(receipts), /detector|protocol|pair@/);
+});
+
+test('誘導による誤承認をOS側で訂正し、外部からの再提示や遅着で復活させない', async () => {
+  const edge = await assisting();
+  const prior = edge.agreementNotice('assist');
+  const pending = edge.observe(frame(2));
+  edge.control('revoke');
+  assert.equal((await pending).reason, 'superseded');
+  assert.equal(edge.external(prior).reason, 'external-denied');
+  assert.equal(edge.control('on').reason, 'assist-denied');
+  assert.equal(edge.agreementNotice('assist'), null);
+  assert.deepEqual(edge.correctionNotice(1), { agreed: false });
+  assert.equal(edge.correctAgreement(1).status, 'ok');
+  assert.deepEqual(edge.localOAE.map(e => e.outcome), ['agreed', 'revoked']);
+});
+
+test('失効後の訂正は該当する合意だけに適用し新しい許可を守る', () => {
+  const edge = equipped();
+  edge.advance(policy.grantMs);
+  edge.control('grant-manual');
+  assert.equal(edge.correctAgreement(999).reason, 'unknown-grant');
+  assert.equal(edge.correctAgreement(1).status, 'ok');
+  assert.deepEqual(edge.agreementNotice('manual'), { agreed: true });
+  assert.equal(edge.correctionNotice(2), null);
+  assert.equal(edge.localOAE.at(-1).corrects, 1);
 });
