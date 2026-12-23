@@ -4,8 +4,8 @@ import { adaptVrem, exact } from './contract.js';
 import { Edge } from './edge.js';
 
 // ファイル全体は信頼済みの合成テスト台本。端子の選択をpayloadに委ねない。
-export async function replay(events, onLocal = () => {}) {
-  const edge = new Edge();
+export async function replay(events, onLocal = () => {}, onLocalOAE) {
+  const edge = new Edge({ detector: 'app:tengen-replay@1' });
   const receipts = [];
   for (const event of events) {
     if (!exact(event, ['now', 'port', 'payload'])) throw new Error('不正な台本');
@@ -34,6 +34,7 @@ export async function replay(events, onLocal = () => {}) {
     if (text) onLocal(text);
     receipts.push({ ...edge.state, ...decision });
   }
+  onLocalOAE?.(edge.localOAE);
   return receipts;
 }
 

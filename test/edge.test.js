@@ -235,3 +235,39 @@ test('外部の帰責判定が保留中でもローカルの支援・解除を�
   assert.equal(edge.control('off').status, 'ok');
   assert.equal(edge.state.mode, 'manual');
 });
+
+test('合意サインと検出器を機器別に固定し、通知にローカルOAEを含めない', () => {
+  const config = { protocol: 'switch@2', config: 'pair-A@3', detector: 'model:mock@4', assist: 'tap' };
+  const edge = new Edge(config);
+  config.detector = 'changed';
+  edge.control('equip');
+  edge.advance(10);
+  assert.equal(edge.control('grant-assist').status, 'LAST_ORDER');
+  edge.external({ sign: 'tap', detector: 'cloud' });
+  assert.deepEqual(edge.localOAE, []);
+  assert.equal(edge.agreementNotice('assist'), null);
+  assert.equal(edge.control('tap').status, 'ok');
+  assert.deepEqual(edge.localOAE, [{
+    at: 10, protocol: 'switch@2', config: 'pair-A@3', detector: 'model:mock@4',
+    sign: 'tap', scope: 'assist', outcome: 'agreed',
+  }]);
+  assert.deepEqual(edge.agreementNotice('assist'), { agreed: true });
+  assert.equal(edge.agreementNotice('manual'), null);
+  edge.control('revoke');
+  assert.equal(edge.agreementNotice('assist'), null);
+  assert.equal(edge.localOAE.length, 1);
+  assert.throws(() => new Edge({ assist: 'off' }), TypeError);
+});
+
+test('合意の記録はローカルに限定し、失効後は通知を生成しない', async () => {
+  const edge = equipped('grant-manual');
+  assert.deepEqual(edge.agreementNotice('manual'), { agreed: true });
+  edge.advance(policy.grantMs);
+  assert.equal(edge.agreementNotice('manual'), null);
+  let history;
+  const events = JSON.parse(readFileSync(new URL('../fixtures/watch.json', import.meta.url)));
+  const receipts = await replay(events, undefined, records => { history = records; });
+  assert.deepEqual(history.map(r => r.scope), ['assist', 'manual']);
+  assert.equal(history[0].detector, 'app:tengen-replay@1');
+  assert.doesNotMatch(JSON.stringify(receipts), /detector|protocol|pair@/);
+});

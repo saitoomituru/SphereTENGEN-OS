@@ -19,12 +19,46 @@ export class Edge {
   #nextInterrupt = 0;
   #generation = 0;
 
+  #agreement;
+  #history = [];
+
+  // ホストが本人・機器の組ごとに固定する。外部入力から検出器名を受け取らない。
+  constructor({
+    protocol = 'local-control@1', config = 'synthetic-pair@1',
+    detector = 'app:tengen-control@1', manual = 'grant-manual', assist = 'grant-assist',
+  } = {}) {
+    if (![protocol, config, detector, manual, assist].every(v => typeof v === 'string' && v.trim())
+        || manual === assist || [manual, assist].some(v =>
+          ['equip', 'unequip', 'mount', 'unmount', 'on', 'off', 'connect', 'disconnect', 'revoke'].includes(v))) {
+      throw new TypeError('合意サインの設定が不正です');
+    }
+    this.#agreement = Object.freeze({ protocol, config, detector, manual, assist });
+  }
+
+  get localOAE() {
+    return this.#history.slice();
+  }
+
+  // 要求の対象は呼出側で固定。通知は観測済みの事実だけで、実行権限を持たない。
+  agreementNotice(scope) {
+    if (!this.state.consent || scope !== (this.#autoAllowed ? 'assist' : 'manual')) return null;
+    return { agreed: true };
+  }
+
   get state() {
     return {
       skill: this.#equipped, spirits: this.#mounted,
       mode: this.#assist ? 'assist' : this.#equipped ? 'manual' : 'unarmed',
       connected: this.#connected, consent: this.#expires > this.#now,
     };
+  }
+
+  #record(sign, scope) {
+    const { protocol, config, detector } = this.#agreement;
+    this.#history.push(Object.freeze({
+      at: this.#now, protocol, config, detector, sign, scope, outcome: 'agreed',
+    }));
+    if (this.#history.length > 64) this.#history.shift();
   }
 
   #clear() {
@@ -63,13 +97,15 @@ export class Edge {
       case 'disconnect': this.#connected = false; this.#clear(); break;
       case 'connect': this.#connected = true; break;
       case 'revoke': this.#clear(); break;
-      case 'grant-manual':
-      case 'grant-assist':
+      case this.#agreement.manual:
+      case this.#agreement.assist:
         if (!this.#equipped || !this.#connected) return hold('unavailable');
         this.#clear();
         this.#grantStart = this.#now;
         this.#expires = this.#now + policy.grantMs;
-        this.#autoAllowed = action === 'grant-assist';
+        this.#autoAllowed = action === this.#agreement.assist;
+        this.#record(action, this.#autoAllowed ? 'assist' : 'manual');
+
         break;
       case 'on':
         if (!this.#mounted || !this.#autoAllowed) return hold('assist-denied');

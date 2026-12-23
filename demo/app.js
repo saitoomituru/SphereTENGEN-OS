@@ -2,7 +2,7 @@ import { Edge } from './src/edge.js';
 import { adaptVrem } from './src/contract.js';
 import { localVoice } from './src/voice.js';
 
-const edge = new Edge();
+const edge = new Edge({ detector: 'app:tengen-meter@1' });
 const voice = localVoice(window.speechSynthesis, window.SpeechSynthesisUtterance);
 const el = id => document.getElementById(id);
 const now = () => Math.floor(performance.now());
