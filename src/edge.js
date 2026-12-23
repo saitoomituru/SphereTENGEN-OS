@@ -46,6 +46,10 @@ export class Edge {
     return { agreed: true };
   }
 
+  get remainingGrantMs() {
+    return Math.max(0, this.#expires - this.#now);
+  }
+
   get state() {
     return {
       skill: this.#equipped, spirits: this.#mounted,

@@ -22,8 +22,17 @@ async function verify(browser) {
   const click = id => page.locator('#' + id).click();
   assert.equal(await text('mode'), '未装備');
   assert(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth));
+  const undo = page.locator('#revoke');
+  assert(await undo.isHidden());
   await click('equip');
   await click('mount');
+  await click('assist');
+  assert(await undo.isVisible() && await undo.isEnabled());
+  assert.match(await text('remaining'), /自動失効まで [1-5] 秒/);
+  await click('revoke');
+  assert(await undo.isHidden());
+  assert.equal(await text('caption'), '許可を取り消しました。');
+  assert(await page.locator('#read').isDisabled());
   await click('assist');
   await page.waitForFunction(() => document.querySelector('#reading').textContent !== '—');
   console.log(await text('voice'));
@@ -33,6 +42,7 @@ async function verify(browser) {
   assert.equal(await text('mode'), '支援 ON');
   await page.waitForFunction(() => document.querySelector('#caption').textContent.startsWith('支援。'));
   await click('off');
+  assert(await undo.isEnabled());
   assert.equal(await text('mode'), '手動');
   await click('read');
   assert.match(await text('caption'), /^手動/);
@@ -45,6 +55,8 @@ async function verify(browser) {
   await page.waitForFunction(() => document.querySelector('#consent').textContent === '許可なし',
     null, { timeout: 7000 });
   assert.equal(await text('reading'), '—');
+  assert(await undo.isHidden());
+  assert.equal(await text('remaining'), '');
   assert.deepEqual(errors, []);
   console.log('PASS', browser.version());
 }

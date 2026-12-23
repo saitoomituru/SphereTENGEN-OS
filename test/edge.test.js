@@ -296,3 +296,15 @@ test('失効後の訂正は該当する合意だけに適用し新しい許可�
   assert.equal(edge.correctionNotice(2), null);
   assert.equal(edge.localOAE.at(-1).corrects, 1);
 });
+
+test('取消表示用の残り時間は期限直前まで正で、失効・撤回時はゼロ', () => {
+  const edge = equipped();
+  assert.equal(edge.remainingGrantMs, policy.grantMs);
+  edge.advance(policy.grantMs - 1);
+  assert.equal(edge.remainingGrantMs, 1);
+  edge.advance(policy.grantMs);
+  assert.equal(edge.remainingGrantMs, 0);
+  edge.control('grant-manual');
+  edge.control('revoke');
+  assert.equal(edge.remainingGrantMs, 0);
+});

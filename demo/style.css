@@ -12,3 +12,8 @@ button:disabled { opacity:.55; cursor:default }
 button:enabled:hover,button:focus-visible { outline:2px solid #9de5e2 }
 #off { width:100%; background:#ffd4b1; color:#361706; font-weight:700 }
 label { display:block; margin-top:1rem }
+#permission { position:sticky; top:0; bottom:0; z-index:1; background:#101924; padding:.4rem 0; font-size:.9rem }
+#permission > div { flex:1; line-height:1.5 }
+#remaining { color:#8bf1d2; font-variant-numeric:tabular-nums }
+#revoke { min-height:48px; background:#8bf1d2; border-color:#8bf1d2; color:#102323; font-weight:700 }
+#revoke:disabled { visibility:hidden }

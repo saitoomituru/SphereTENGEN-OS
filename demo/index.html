@@ -15,10 +15,13 @@
   </section>
   <div class="row"><button id="equip">Skill 装備</button><button id="mount">Spirits 装着</button></div>
   <div class="row"><button id="manual">手動を許可</button><button id="assist">支援も許可</button></div>
-  <p id="consent">許可なし</p>
+  <div id="permission" class="row">
+    <div><span id="consent">許可なし</span><br><span id="remaining" role="timer"></span></div>
+    <button id="revoke" disabled aria-describedby="consent remaining">許可を取り消す</button>
+  </div>
   <div class="row"><button id="read">手動で読む</button><button id="on">支援 ON</button></div>
   <button id="off">支援 OFF ・ 音声停止</button>
-  <div class="row"><button id="revoke">許可を取り消す</button><button id="link">模擬切断</button></div>
+  <div class="row"><button id="link">模擬切断</button></div>
   <label><input type="checkbox" id="audio" disabled> <span id="voice">端末内の日本語音声を確認中</span></label>
   <p>合成データ専用。Skillを装備して許可すると5秒間だけ計器が動きます。支援にはSpiritsの装着と明示的なON操作が必要です。</p>
 </main>

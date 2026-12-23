@@ -21,6 +21,9 @@ function draw() {
   el('on').disabled = !s.consent || !s.spirits || !assistAllowed || s.mode === 'assist';
   el('consent').textContent = !s.connected ? '切断中' : !s.consent ? '許可なし'
     : assistAllowed ? '手動・支援を許可中' : '手動のみ許可中';
+  el('revoke').disabled = !s.consent;
+  const remaining = s.consent ? '自動失効まで ' + Math.ceil(edge.remainingGrantMs / 1000) + ' 秒' : '';
+  if (el('remaining').textContent !== remaining) el('remaining').textContent = remaining;
   if (!s.consent) el('reading').textContent = '—';
 }
 
@@ -71,9 +74,11 @@ for (const [id, action] of Object.entries(actions)) {
   el(id).onclick = () => {
     advance();
     const op = action(edge.state);
+    const hadConsent = edge.state.consent;
     const decision = edge.control(op);
     if (op.startsWith('grant-')) assistAllowed = op === 'grant-assist';
-    if (op === 'revoke') stop('許可を取り消しました。');
+    if (op === 'revoke') stop(hadConsent
+      ? '許可を取り消しました。' : '許可は失効しました。');
     else stop(op === 'off' ? '支援を解除しました。' : '—');
     present(decision);
     draw();
