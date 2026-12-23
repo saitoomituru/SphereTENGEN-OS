@@ -1,0 +1,19 @@
+:root { color-scheme: dark; font: 16px/1.6 system-ui,sans-serif; background:#101924; color:#f3f7ff }
+main { width:min(94%,32rem); margin:2rem auto }
+header,.row { display:flex; align-items:center; justify-content:space-between; gap:.6rem }
+header { border-bottom:1px solid #405061; padding-bottom:1rem; letter-spacing:.09em }
+header span,small,p { color:#b6c5d9; font-size:.89rem }
+section { padding:1.25rem; margin-bottom:1rem; background:#172639; border-radius:1rem }
+#mode { color:#8bf1d2; font-weight:700 }
+#mode[data-assist=true] { color:#ffd28f }
+output { font:600 3.4rem/1.4 ui-monospace,monospace }
+button { flex:1; padding:.85rem .15rem; margin:.3rem 0; background:#243951; color:inherit; border:1px solid #58708b; border-radius:.6rem; font:inherit; cursor:pointer }
+button:disabled { opacity:.55; cursor:default }
+button:enabled:hover,button:focus-visible { outline:2px solid #9de5e2 }
+#off { width:100%; background:#ffd4b1; color:#361706; font-weight:700 }
+label { display:block; margin-top:1rem }
+#permission { position:sticky; top:0; bottom:0; z-index:1; background:#101924; padding:.4rem 0; font-size:.9rem }
+#permission > div { flex:1; line-height:1.5 }
+#remaining { color:#8bf1d2; font-variant-numeric:tabular-nums }
+#revoke { min-height:48px; background:#8bf1d2; border-color:#8bf1d2; color:#102323; font-weight:700 }
+#revoke:disabled { visibility:hidden }

@@ -1,0 +1,33 @@
+{
+  "ψ": {
+    "selfState": {
+      "subject": "synthetic-wearer",
+      "acceleration": {
+        "x": 0,
+        "y": 0,
+        "z": 9.8
+      },
+      "unit": "m/s²",
+      "frame": "device"
+    },
+    "causalTrace": {
+      "source": "mock-imu/1",
+      "seq": 1,
+      "at": 4,
+      "quality": "synthetic"
+    },
+    "normativeState": {
+      "scope": "wet-bus/local",
+      "deadline": 60,
+      "capability": "imu.read"
+    }
+  },
+  "∇φ": {
+    "fam_ref": "fam://tengen/human-gand/readout@0.1-draft"
+  },
+  "λ": "observation",
+  "Q": {
+    "profile": "tengen.trion.synthetic/1",
+    "evidence": "fixture"
+  }
+}
