@@ -222,3 +222,16 @@ test('SDK向け公開例はdriverから組み立てたTrionと一致する', () 
   assert.deepEqual(adaptVrem(first.payload).fact, example);
   assert.equal(checkFact(example, first.now, -1), null);
 });
+
+test('外部の帰責判定が保留中でもローカルの支援・解除を妨げない', async () => {
+  const edge = equipped();
+  await edge.observe(frame());
+  const pending = { liability: 'pending', action: 'suspend' };
+  assert.equal(edge.external(pending).reason, 'external-denied');
+  assert.equal(edge.control('on').status, 'ok');
+  const observation = edge.observe(frame(2));
+  edge.external(pending);
+  assert.equal((await observation).status, 'local');
+  assert.equal(edge.control('off').status, 'ok');
+  assert.equal(edge.state.mode, 'manual');
+});
