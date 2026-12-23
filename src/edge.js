@@ -69,7 +69,7 @@ export class Edge {
     if (this.#history.some(e => e.corrects === grantId)) return ok;
     if (grantId === this.#grantId) this.#clear();
     this.#history.push(Object.freeze({
-      at: this.#now, corrects: grantId, outcome: 'revoked', detector: 'os:local-control@1',
+      at: this.#now, elapsedMs: this.#now - grant.at, corrects: grantId, outcome: 'revoked', detector: 'os:local-control@1',
     }));
     if (this.#history.length > 64) this.#history.shift();
     return ok;
